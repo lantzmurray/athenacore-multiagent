@@ -1,0 +1,1 @@
+How can we optimize our cloud infrastructure costs? Please provide a detailed architectural review.
