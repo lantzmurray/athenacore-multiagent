@@ -9,8 +9,11 @@ This module provides common functionality used by all agents:
 All specialized agents inherit these capabilities.
 """
 
-import requests
+from datetime import datetime, timezone
 import json
+from typing import Any, Dict, List, Optional
+
+import requests
 from tinydb import TinyDB, Query
 
 db = TinyDB("memory/memory_store.json")
@@ -58,7 +61,12 @@ def call_llm(prompt: str, model: str = "llama2") -> str:
         return _read_ollama_stream(response)
 
 
-def log_agent_response(topic: str, agent: str, content: str):
+def log_agent_response(
+    topic: str,
+    agent: str,
+    content: str,
+    metadata: Optional[Dict[str, Any]] = None,
+) -> None:
     """
     Append an agent's response to the shared topic log.
 
@@ -66,22 +74,28 @@ def log_agent_response(topic: str, agent: str, content: str):
         topic: The research topic
         agent: Name of the agent that generated the response
         content: The response content to log
+        metadata: Optional structured metadata for the entry
     """
+    entry = {
+        "agent": agent,
+        "content": content,
+        "timestamp": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
+        "metadata": metadata or {},
+    }
+
     if db.contains(Topic.name == topic):
-        db.update(
-            lambda t: t["log"].append(
-                {"agent": agent, "content": content}
-            ),
-            Topic.name == topic
-        )
+        def append_entry(document: Dict[str, Any]) -> None:
+            document["log"].append(entry)
+
+        db.update(append_entry, Topic.name == topic)
     else:
         db.insert({
             "name": topic,
-            "log": [{"agent": agent, "content": content}]
+            "log": [entry]
         })
 
 
-def get_topic_log(topic: str):
+def get_topic_log(topic: str) -> List[Dict[str, Any]]:
     """
     Retrieve the full contribution log for a topic.
 
@@ -95,7 +109,34 @@ def get_topic_log(topic: str):
     return result[0]["log"] if result else []
 
 
-def get_all_topics():
+def format_topic_log(
+    topic: str,
+    limit: Optional[int] = None,
+    include_status: bool = False,
+) -> str:
+    """Format recent collaboration memory into a readable prompt context."""
+    entries = get_topic_log(topic)
+    if not include_status:
+        entries = [
+            entry for entry in entries
+            if (entry.get("metadata") or {}).get("kind") != "status"
+        ]
+    if limit is not None:
+        entries = entries[-limit:]
+
+    formatted_entries = []
+    for entry in entries:
+        timestamp = entry.get("timestamp", "unknown time")
+        run_id = (entry.get("metadata") or {}).get("run_id")
+        header = f"[{timestamp}] {entry.get('agent', 'Unknown Agent')}"
+        if run_id:
+            header = f"{header} (run {run_id})"
+        formatted_entries.append(f"{header}\n{entry.get('content', '')}")
+
+    return "\n\n".join(formatted_entries).strip()
+
+
+def get_all_topics() -> List[str]:
     """
     Get list of all topics with logged data.
 

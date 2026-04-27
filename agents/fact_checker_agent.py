@@ -6,33 +6,21 @@ flagging any claims that may be incorrect or require verification.
 It can access previous work from shared memory.
 """
 
-from .base import call_llm, log_agent_response, get_topic_log
+from .base import call_llm, format_topic_log, log_agent_response
 
-def check_facts(text: str) -> str:
+def check_facts(prompt: str) -> str:
     """
-    Check the factual accuracy of the provided text.
-
-    Analyzes claims and identifies potential inaccuracies,
-    outdated information, or claims needing verification.
+    Execute a fact-checking prompt.
 
     Args:
-        text: The text to fact-check
+        prompt: The prompt to send to the model
 
     Returns:
         A fact-check report with identified issues
     """
-    prompt = (
-        "Fact-check the following text and identify any potentially "
-        "inaccurate or questionable claims:\n\n"
-        f"{text}\n\n"
-        "Format as:\n"
-        "- Verified: [confirmed claims]\n"
-        "- Unverified: [claims needing verification]\n"
-        "- Issues: [concerns or inaccuracies]"
-    )
     return call_llm(prompt)
 
-def run(topic: str) -> str:
+def run(topic: str, research_brief: str = "", run_id: str = "") -> str:
     """
     Execute the fact checker agent for a topic.
 
@@ -45,12 +33,28 @@ def run(topic: str) -> str:
     Returns:
         The fact-check report
     """
-    log = get_topic_log(topic)
-    context = "\n".join([entry["content"] for entry in log])
+    context = format_topic_log(topic, limit=10)
 
     if not context:
         return "No content to fact-check yet. Run research first."
 
-    results = check_facts(context)
-    log_agent_response(topic, "FactChecker", results)
+    prompt = (
+        f"You are AthenaCore's Fact Checker.\n\n"
+        f"Topic: {topic}\n"
+        f"Research brief: {research_brief}\n\n"
+        f"Shared topic memory:\n{context}\n\n"
+        "Identify which claims appear well-supported, which need verification, "
+        "and which sound too confident for the evidence shown.\n\n"
+        "Use this format:\n"
+        "- Reasonable claims:\n"
+        "- Needs verification:\n"
+        "- Risky or overstated claims:"
+    )
+    results = check_facts(prompt)
+    log_agent_response(
+        topic,
+        "Fact Checker Agent",
+        results,
+        {"kind": "analysis", "run_id": run_id},
+    )
     return results

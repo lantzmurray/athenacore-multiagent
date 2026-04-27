@@ -2,9 +2,14 @@
 
 A team of specialized AI agents that collaborate, challenge each other, and build a shared, evolving memory over time for strategic research. Perfect for complex analysis requiring multiple perspectives and fact-checking.
 
+## Screenshot
+
+![AthenaCore](AthenaCore.png)
+
 ## Features
 
-- **Multi-Agent Collaboration**: Four specialized AI agents work together on research tasks
+- **Backend Team Workflow**: One strategic brief triggers the full AthenaCore team end to end
+- **Multi-Agent Collaboration**: Five specialized agents build on each other's work instead of acting independently
 - **Devil's Advocate**: Challenges assumptions and raises counterpoints
 - **Shared Memory**: All agents contribute to a persistent knowledge base
 - **Strategic Insights**: Extracts key takeaways and implications
@@ -90,45 +95,49 @@ A team of specialized AI agents that collaborate, challenge each other, and buil
 
 ## Usage
 
-### 1. Enter Research Topic
+### 1. Choose or Create a Topic
 
-- Type your research topic in the input field
+- Select an existing topic or create a new one
 - Examples: "AI and Global Regulation", "Climate Tech Policy"
-- Be specific for better results
+- Reusing a topic lets the team build on prior collaboration memory
 
-### 2. Run Collaborative Analysis
+### 2. Enter a Strategic Brief
 
-- Click "Analyze" to start the multi-agent workflow
-- Watch as agents collaborate and challenge each other
-- View real-time updates from each agent
+- Paste the question, architecture review, or decision memo you want the team to analyze
+- Example from `sample/query.txt`:
+  `How can we optimize our cloud infrastructure costs? Please provide a detailed architectural review.`
 
-### 3. Review Results
+### 3. Run the AthenaCore Team
 
-- **Research**: Factual answers and background context
-- **Summary**: Bullet-point summaries of accumulated knowledge
-- **Counterarguments**: Devil's advocate challenges and risks
-- **Insights**: Strategic takeaways and implications
-- **Fact Check**: Verification of information accuracy
+- Click **Run AthenaCore Team**
+- The backend orchestrator runs the full collaboration workflow in sequence
+- Shared memory is updated automatically for the topic
 
-### 4. Explore Memory
+### 4. Review Results
 
-- View the shared memory across all sessions
-- See how knowledge evolves over time
-- Access past research and insights
+- **Final Team Recommendation**: the recommended direction after all agent collaboration
+- **Research**: factual answers and background context
+- **Summary**: bullet-point summaries of accumulated knowledge
+- **Counterarguments**: devil's-advocate challenges and risks
+- **Fact Check**: verification notes and confidence gaps
+- **Insights**: strategic takeaways and implications
+
+### 5. Explore Memory
+
+- View the shared topic log across all sessions
+- See how the collaboration evolves over time
+- Inspect prior runs for the same topic
 
 ## Workflow
 
 ```
-User Input → Research Agent → Summarizer Agent → Devil's Advocate → Insight Agent
-     ↓              ↓                    ↓                    ↓                  ↓
-  Enter topic  Gather facts       Condense to       Challenge         Extract strategic
-              & context          bullet points     assumptions        takeaways
-                                                                    ↓
-                                              Fact Checker Agent
-                                                    ↓
-                                              Verify accuracy
-                                                    ↓
-                                              Shared Memory
+Strategic Brief → Research Agent → Summarizer Agent → Devil's Advocate → Fact Checker Agent → Insight Agent
+       ↓                ↓                 ↓                    ↓                    ↓                 ↓
+   Topic memory    Gather facts      Condense the       Challenge weak      Flag confidence      Recommend a
+   receives input  and architecture  working picture   assumptions         gaps and claims      direction
+                   context                                                          needing proof
+                                                                                          ↓
+                                                                                   Shared Topic Memory
 ```
 
 ## Configuration
@@ -218,12 +227,17 @@ If agents aren't collaborating properly:
 ### Collaborative Agent Architecture
 
 All agents receive:
-- Topic context
-- Access to shared memory
+- The topic
+- The current strategic brief
+- Shared topic memory from prior runs
 
 All agents contribute:
 - Their specialized analysis
 - New information to shared memory
+
+The frontend no longer asks users to pick individual agents. The backend
+orchestrator runs the team in sequence so each agent can build on the earlier
+ones.
 
 ### Devil's Advocate Pattern
 
